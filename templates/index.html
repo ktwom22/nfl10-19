@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>🏈 NFL DraftKings Lineup Optimizer</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css">
+</head>
+<body class="bg-gray-100 p-8">
+    <h1 class="text-3xl font-bold mb-6 text-center">🏈 NFL DraftKings Optimizer</h1>
+
+    <form method="POST" class="bg-white p-6 rounded-xl shadow-md max-w-md mx-auto mb-8">
+        <label class="block mb-2 font-semibold">Select Slate:</label>
+        <select name="slate" class="border p-2 rounded w-full mb-4">
+            <option value="ALL">ALL</option>
+            <option value="1PM">1PM Only</option>
+            <option value="4PM">4PM Only</option>
+        </select>
+
+        <label class="block mb-2 font-semibold">Team to Stack:</label>
+        <select name="team" class="border p-2 rounded w-full mb-4">
+            <option value="NONE">No Stack</option>
+            {% for team in teams %}
+            <option value="{{ team }}">{{ team }}</option>
+            {% endfor %}
+        </select>
+
+        <button type="submit" class="bg-green-600 text-white px-4 py-2 rounded w-full">Generate Lineups</button>
+    </form>
+
+    {% if lineups %}
+        <div class="text-center mb-4">
+            <a href="/download" class="bg-blue-500 text-white px-4 py-2 rounded">Download CSV</a>
+        </div>
+        {% for sol in lineups %}
+        <div class="bg-white p-4 rounded-lg shadow mb-4 max-w-2xl mx-auto">
+            <h2 class="font-bold text-lg mb-2">Lineup {{ loop.index }} — Salary: {{ sol.salary }} | Points: {{ "%.2f"|format(sol.points) }}</h2>
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="border-b font-semibold">
+                        <th class="text-left">Player</th>
+                        <th>Pos</th>
+                        <th>Team</th>
+                        <th>Salary</th>
+                        <th>Points</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for r in sol.selected.itertuples() %}
+                    <tr class="border-b">
+                        <td>{{ r.player }}</td>
+                        <td class="text-center">{{ r.pos }}</td>
+                        <td class="text-center">{{ r.team }}</td>
+                        <td class="text-right">${{ "{:,}".format(r.salary) }}</td>
+                        <td class="text-right">{{ "%.2f"|format(r.points) }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endfor %}
+    {% endif %}
+</body>
+</html>
